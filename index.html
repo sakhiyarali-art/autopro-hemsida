@@ -497,6 +497,18 @@ f.addEventListener('submit',e=>{
   ok.classList.add('on');ok.focus();
 });
 sl.addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();document.querySelector(a.getAttribute('href')).focus();}});
+
+/* in-page links: scroll without adding #section to the address */
+const cleanUrl=()=>{if(location.hash)try{history.replaceState(null,'',location.pathname+location.search);}catch(err){}};
+document.addEventListener('click',e=>{
+  if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  const a=e.target.closest('a[href^="#"]');if(!a)return;
+  const id=a.getAttribute('href').slice(1),t=id&&document.getElementById(id);
+  e.preventDefault();
+  if(!t||id==='top')window.scrollTo({top:0});else{t.scrollIntoView();if(!t.matches('input,select,textarea,button,a,[tabindex]')){t.setAttribute('tabindex','-1');t.style.outline='none';}t.focus({preventScroll:true});}
+  cleanUrl();
+});
+if(location.hash){const t=document.getElementById(location.hash.slice(1));cleanUrl();if(t)requestAnimationFrame(()=>t.scrollIntoView());}
 }
 </script>
 </body>
